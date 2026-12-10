@@ -2,7 +2,7 @@
 
 ## Estado en producción desde el 10 de diciembre de 2026
 
-En `vps-deploy`, Nginx envía el tráfico a Go en `127.0.0.1:3007`. PM2 supervisa `cambio-api-go` y mantiene `cambio-api` (Node, puerto 3006) listo para reversión. El servicio de arranque existente `pm2-deployuser` restaura ambos procesos. La primera release Go corresponde a `58b6acf`.
+En `vps-deploy`, Nginx envía el tráfico a Go en `127.0.0.1:3007`. PM2 supervisa `cambio-api-go` y el servicio de arranque `pm2-deployuser` lo restaura al reiniciar el VPS. Node está apagado. Su compilación y su configuración se conservan para un arranque manual en el puerto 3006. La primera release Go corresponde a `58b6acf`.
 
 El checkout es `~/apps/bcv-rates`. El lanzador `~/.local/bin/start-bcv-go` carga el entorno privado de Go desde `~/.config/bcv-rates/go.env` y el selector del scraper desde `~/.config/bcv-rates/ingest.env`. Luego ejecuta `releases/current/bcv-api`. El proceso Node lee el archivo `.env` de la raíz del checkout. Go tiene la ingesta activa y Node la tiene apagada. Al rotar credenciales, actualizar el entorno de los dos procesos.
 
@@ -10,7 +10,7 @@ Para las siguientes releases, actualizar el checkout por avance rápido, constru
 
 ### Reversión en este VPS
 
-1. Confirmar que el proceso Node en 3006 responde a `/api/trpc/exchangeRates.getLatest`. La configuración previa de Nginx, el respaldo de PostgreSQL y el programa de comparación están en `~/.local/state/bcv-go-cutover/58b6acf/`.
+1. Desde `~/apps/bcv-rates`, comprobar que `.env` contiene `BCV_INGEST_ENABLED=false` y arrancar Node con `pm2 start ecosystem.config.js --only cambio-api --env production`. Confirmar que `curl -fsS http://127.0.0.1:3006/api/trpc/exchangeRates.getLatest` devuelve las tasas esperadas antes de mover el tráfico. La configuración previa de Nginx, el respaldo de PostgreSQL y el programa de comparación están en `~/.local/state/bcv-go-cutover/58b6acf/`.
 2. Restaurar el upstream de Node. Validar y recargar Nginx:
 
 ```sh
