@@ -1,0 +1,17 @@
+[Unit]
+Description=BCV Rates Go API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=bcv-rates
+WorkingDirectory=/opt/bcv-rates
+EnvironmentFile=/etc/bcv-rates/go.env
+ExecStart=/opt/bcv-rates/releases/current/bcv-api
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=35
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

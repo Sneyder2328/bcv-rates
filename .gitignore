@@ -34,3 +34,6 @@ out
 *.njsproj
 *.sln
 *.sw?
+# Manual VPS releases
+/releases/
+/apps/api-go/api-go

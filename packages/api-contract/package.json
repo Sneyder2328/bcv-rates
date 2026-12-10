@@ -1,0 +1,14 @@
+{
+  "name": "@bcv-rates/api-contract",
+  "private": true,
+  "version": "1.0.0",
+  "types": "./index.ts",
+  "scripts": {
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
+  },
+  "dependencies": {
+    "@trpc/server": "^11.9.0",
+    "zod": "^4.3.6"
+  }
+}

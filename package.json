@@ -18,7 +18,10 @@
     "db:migrate:deploy": "pnpm --filter api db:migrate:deploy",
     "db:studio": "pnpm --filter api db:studio",
     "docker:up": "docker compose up -d",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "test:api:node": "pnpm --filter @bcv-rates/api-e2e contract",
+    "test:api:go": "API_TARGET=go pnpm --filter @bcv-rates/api-e2e contract",
+    "test:api:interop": "API_INTEROP=1 pnpm --filter @bcv-rates/api-e2e exec node --test interop.test.mjs"
   },
   "keywords": [],
   "author": "",

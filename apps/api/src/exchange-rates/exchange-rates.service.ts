@@ -18,7 +18,9 @@ type LatestRate = {
 @Injectable()
 export class ExchangeRatesService implements OnModuleInit {
   private readonly logger = new Logger(ExchangeRatesService.name);
-  private readonly BCV_TIMEOUT_MS = 90_000;
+  private readonly timeoutMs: number;
+  private readonly enabled: boolean;
+  private readonly homepage: string;
   private readonly allowInsecureTls: boolean;
   private readonly bcvHeaders: Record<string, string>;
 
@@ -26,6 +28,13 @@ export class ExchangeRatesService implements OnModuleInit {
     private readonly prisma: PrismaService,
     configService: ConfigService,
   ) {
+    this.enabled = configService.get("BCV_INGEST_ENABLED") !== "false";
+    const testing = configService.get("NODE_ENV") === "test";
+    this.homepage =
+      (testing && configService.get<string>("BCV_TEST_URL")) ||
+      BCV_HOMEPAGE_URL;
+    this.timeoutMs =
+      (testing && Number(configService.get("BCV_TEST_TIMEOUT_MS"))) || 90_000;
     this.allowInsecureTls =
       configService.get<string>("BCV_ALLOW_INSECURE_TLS") !== "false";
     this.bcvHeaders = {
@@ -36,6 +45,7 @@ export class ExchangeRatesService implements OnModuleInit {
   }
 
   onModuleInit() {
+    if (!this.enabled) return;
     // Don't block API startup on a remote fetch; just log if this fails.
     this.refreshFromBcv("startup").catch((err) => {
       this.logger.error(
@@ -47,7 +57,7 @@ export class ExchangeRatesService implements OnModuleInit {
 
   @Cron("10 17,19,23 * * *", { timeZone: "America/Caracas" })
   async refreshFromBcvCron() {
-    await this.refreshFromBcv("cron");
+    if (this.enabled) await this.refreshFromBcv("cron");
   }
 
   async getLatestRates(): Promise<{
@@ -206,10 +216,10 @@ export class ExchangeRatesService implements OnModuleInit {
   private async fetchBcvHomepageHtml(): Promise<string> {
     // 1. Setup AbortController for the initial request timeout
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), this.BCV_TIMEOUT_MS);
+    const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
 
     try {
-      const res = await fetch(BCV_HOMEPAGE_URL, {
+      const res = await fetch(this.homepage, {
         headers: this.bcvHeaders,
         signal: controller.signal,
       });
@@ -238,14 +248,11 @@ export class ExchangeRatesService implements OnModuleInit {
         const insecureAgent = new Agent({
           connect: {
             rejectUnauthorized: false, // The "insecure" magic
-            timeout: this.BCV_TIMEOUT_MS,
+            timeout: this.timeoutMs,
           },
         });
 
-        return await this.fetchInsecureFallback(
-          BCV_HOMEPAGE_URL,
-          insecureAgent,
-        );
+        return await this.fetchInsecureFallback(this.homepage, insecureAgent);
       }
 
       throw err;
@@ -266,7 +273,7 @@ export class ExchangeRatesService implements OnModuleInit {
       headers: this.bcvHeaders,
       // @ts-expect-error - Node 18+ specific option, dispatcher is not in standard fetch types
       dispatcher: dispatcher,
-      signal: AbortSignal.timeout(this.BCV_TIMEOUT_MS), // Simpler timeout for modern Node
+      signal: AbortSignal.timeout(this.timeoutMs), // Simpler timeout for modern Node
     });
 
     if (!res.ok) {

@@ -29,7 +29,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -51,3 +51,23 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/api-go/go.mod
+          cache-dependency-path: apps/api-go/go.sum
+
+      - name: Check Go
+        working-directory: apps/api-go
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test ./...
+
+      - name: Node API contract
+        run: pnpm test:api:node
+
+      - name: Go API contract
+        run: pnpm test:api:go
+
+      - name: Cross-server rollback and concurrency
+        run: pnpm test:api:interop

@@ -40,6 +40,7 @@ const dateInputSchema = z.object({
 export type LatestRatesResponse = z.infer<typeof latestRatesResponseSchema>;
 
 export type ExchangeRatesRouterConfig = {
+  now?: () => Date;
   requireServerKeyForGetLatest: boolean;
 };
 
@@ -159,7 +160,7 @@ export function createExchangeRatesRouter(
           });
         }
 
-        const activeCutoff = getEndOfTodayInCaracas();
+        const activeCutoff = getEndOfTodayInCaracas(config.now?.());
 
         const [
           usdCurrentRate,

@@ -10,6 +10,9 @@ BCV Rates is a monorepo for tracking Venezuelan Bolivar (VES) exchange rates fro
 
 - **pnpm workspaces** with **Turborepo** for orchestration
 - `apps/api` - NestJS backend (tRPC, Prisma, PostgreSQL, Firebase Auth)
+- `apps/api-go` - Go API candidate serving the same tRPC HTTP contract over PostgreSQL
+- `packages/api-contract` - TypeScript contract consumed by web and mobile
+- `packages/api-e2e` - Shared HTTP, ingestion and cross-server integration tests
 - `apps/web` - React SPA (Vite/Rolldown, TanStack Router, TanStack Query, tRPC, Tailwind CSS, shadcn/ui)
 - `apps/mobile` - React Native app (Expo Router, TanStack Query, tRPC)
 - `packages/domain` - Shared pure TypeScript library (conversion, formatting, date utilities)
@@ -38,6 +41,16 @@ pnpm lint             # Check for remaining lint issues
 ```bash
 pnpm type-check       # Run tsc --noEmit across all packages
 ```
+
+### Go and API compatibility
+```bash
+(cd apps/api-go && go test ./... && go vet ./...)
+pnpm test:api:node
+pnpm test:api:go
+pnpm test:api:interop
+```
+
+These suites start their own PostgreSQL container and Firebase Auth emulator. The manual VPS procedure and ingestion handover are in `PLAN_MIGRACION_GO.md`.
 
 ### Database (Prisma, via API package)
 ```bash

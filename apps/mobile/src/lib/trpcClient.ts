@@ -1,8 +1,7 @@
+// Type-only import — no server code is bundled.
+import type { AppRouter } from "@bcv-rates/api-contract";
 import { createTRPCProxyClient, httpBatchLink } from "@trpc/client";
 import Constants from "expo-constants";
-
-// Type-only import — no server code is bundled.
-import type { AppRouter } from "../../../api/src/trpc/app-router.type";
 
 export type TrpcClient = ReturnType<typeof createTRPCProxyClient<AppRouter>>;
 

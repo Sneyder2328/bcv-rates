@@ -29,6 +29,7 @@ export class TrpcModule implements NestModule {
   ) {}
 
   configure(consumer: MiddlewareConsumer) {
+    const testNow = process.env.NODE_ENV === "test" && process.env.BCV_TEST_NOW;
     const routerConfig: AppRouterConfig = {
       customRates: {
         maxPerUser: parseMaxPerUser(
@@ -36,6 +37,7 @@ export class TrpcModule implements NestModule {
         ),
       },
       exchangeRates: {
+        now: testNow ? () => new Date(testNow) : undefined,
         requireServerKeyForGetLatest:
           this.configService.get<string>("GET_LATEST_REQUIRE_SERVER_KEY") ===
           "true",

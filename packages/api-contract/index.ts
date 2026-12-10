@@ -1,5 +1,5 @@
 /**
- * Contract-only tRPC router type for clients (web).
+ * Contract-only tRPC router type for web and mobile.
  *
  * IMPORTANT:
  * - This file MUST NOT import Prisma or Nest services.
