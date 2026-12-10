@@ -1,5 +1,26 @@
 # Migración de la API BCV a Go
 
+## Estado en producción desde el 10 de diciembre de 2026
+
+En `vps-deploy`, Nginx envía el tráfico a Go en `127.0.0.1:3007`. PM2 supervisa `cambio-api-go` y mantiene `cambio-api` (Node, puerto 3006) listo para reversión. El servicio de arranque existente `pm2-deployuser` restaura ambos procesos. La primera release Go corresponde a `58b6acf`.
+
+El checkout es `~/apps/bcv-rates`. El lanzador `~/.local/bin/start-bcv-go` carga el entorno privado de Go desde `~/.config/bcv-rates/go.env` y el selector del scraper desde `~/.config/bcv-rates/ingest.env`. Luego ejecuta `releases/current/bcv-api`. El proceso Node lee el archivo `.env` de la raíz del checkout. Go tiene la ingesta activa y Node la tiene apagada. Al rotar credenciales, actualizar el entorno de los dos procesos.
+
+Para las siguientes releases, actualizar el checkout por avance rápido, construir el binario para la arquitectura del VPS en un directorio por SHA, verificar su suma si se transfiere desde otra máquina y actualizar el enlace `releases/current` de forma atómica. Reiniciar `cambio-api-go` con PM2 y verificar tanto `/api/health` como las lecturas tRPC por el dominio público. La unidad systemd que aparece más abajo es una alternativa para instalaciones nuevas.
+
+### Reversión en este VPS
+
+1. Confirmar que el proceso Node en 3006 responde a `/api/trpc/exchangeRates.getLatest`. La configuración previa de Nginx, el respaldo de PostgreSQL y el programa de comparación están en `~/.local/state/bcv-go-cutover/58b6acf/`.
+2. Restaurar el upstream de Node. Validar y recargar Nginx:
+
+```sh
+ops="$HOME/.local/state/bcv-go-cutover/58b6acf"
+sudo /usr/bin/cp "$ops/nginx.node.conf" /etc/nginx/sites-available/cambio
+sudo /usr/sbin/nginx -t && sudo /usr/bin/systemctl reload nginx
+```
+
+3. Confirmar una lectura pública y esperar a que las peticiones en curso a Go terminen. Para devolver también la ingesta, poner `BCV_INGEST_ENABLED=false` en `~/.config/bcv-rates/ingest.env` y reiniciar `cambio-api-go`. Una vez terminado el proceso anterior, poner `BCV_INGEST_ENABLED=true` en `~/apps/bcv-rates/.env` y reiniciar `cambio-api`. Verificar el refresco de arranque en sus logs y guardar con `pm2 save`. Ambos procesos siguen usando la misma base con los datos recibidos hasta el momento de la reversión.
+
 ## Objetivo y criterio de salida
 
 Sustituir NestJS por un binario Go en el VPS. La web, las instalaciones existentes de la app y los consumidores con clave de servidor deben seguir usando el mismo dominio, las mismas credenciales y el mismo contrato HTTP. PostgreSQL conserva sus datos e historial de migraciones.
