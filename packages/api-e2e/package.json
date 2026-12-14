@@ -8,8 +8,8 @@
     "contract": "node --test contract.test.mjs"
   },
   "devDependencies": {
-    "@trpc/client": "^11.9.0",
+    "@trpc/client": "11.36.14",
     "firebase-tools": "15.39.0",
-    "pg": "^8.16.3"
+    "pg": "^8.23.1"
   }
 }

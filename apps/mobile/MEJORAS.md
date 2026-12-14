@@ -11,6 +11,7 @@ Documento de análisis comparativo entre la app mobile (Expo/React Native) y la 
 La web tiene un `MixedCurrencyCalculatorDialog` completo que permite sumar y restar montos en VES, USD y EUR usando las tasas BCV, con resultado en la moneda que el usuario elija. La lógica ya está en `@bcv-rates/domain` (`calculateMixedCurrencyTotals`, `toVesAmount`, `fromVesAmount`), así que solo falta la UI.
 
 **Trabajo estimado:**
+
 - Crear hook `useMixedCurrencyCalculator.ts` (se puede portar casi 1:1 desde web: `apps/web/src/hooks/useMixedCurrencyCalculator.ts`)
 - Crear pantalla `app/calculator.tsx` o bottom sheet modal
 - Agregar botón de acceso desde la pantalla principal (como hace la web)
@@ -26,6 +27,7 @@ La web tiene un `MixedCurrencyCalculatorDialog` completo que permite sumar y res
 El tipo `HistoryRange` en mobile está definido como `7 | 14 | 30 | 90` y no incluye 365. La API ya soporta `limit: 365`, por lo que es un cambio mínimo.
 
 **Trabajo estimado:**
+
 - Agregar `365` al type `HistoryRange` en `src/hooks/useHistoricalRates.ts`
 - Agregar `{ value: 365, label: "1a" }` al array `RANGE_OPTIONS` en `app/history.tsx`
 
@@ -38,6 +40,7 @@ El tipo `HistoryRange` en mobile está definido como `7 | 14 | 30 | 90` y no inc
 **Estado:** ~~La web tiene un sistema de cache por usuario en localStorage. Mobile no tenía esto.~~ Implementado — se creó `src/utils/customRatesCache.ts` con AsyncStorage y se integró en `useCustomRates` para escribir/leer cache por usuario.
 
 **Trabajo estimado:**
+
 - Crear `src/utils/customRatesCache.ts` usando AsyncStorage (equivalente al localStorage de web)
 - Crear hook `useCustomRatesCache.ts` que escriba al cache cuando hay datos y lea del cache cuando no hay conexión
 - Integrar en las pantallas `index.tsx` y `settings.tsx`
@@ -51,6 +54,7 @@ El tipo `HistoryRange` en mobile está definido como `7 | 14 | 30 | 90` y no inc
 **Estado:** ~~El archivo `app/auth.tsx` contenía bloques `#region agent log` con `console.log` y llamadas `fetch` a localhost.~~ Implementado — se eliminaron los 3 bloques de debug.
 
 Hay al menos 3 bloques que deben eliminarse:
+
 - Línea ~68-70: log en `configure`
 - Línea ~108-111: log en `preSignIn`
 - Línea ~129-132: log en `catchError`
@@ -66,6 +70,7 @@ Hay al menos 3 bloques que deben eliminarse:
 **Estado:** La web tiene un navbar persistente con acceso directo a settings, auth, history. Mobile usa un `Stack` plano sin tab navigator — toda la navegación se hace con botones dentro del scroll de `index.tsx`.
 
 **Propuesta:** Migrar a un `Tabs` navigator de Expo Router con al menos:
+
 - **Inicio** (tasas + conversor)
 - **Historial** (gráfica)
 - **Configuración** (tasas personalizadas + cuenta)
@@ -73,6 +78,7 @@ Hay al menos 3 bloques que deben eliminarse:
 El auth screen seguiría como modal.
 
 **Trabajo estimado:**
+
 - Reestructurar `app/` a `app/(tabs)/` con `_layout.tsx` tipo tabs
 - Mover `auth.tsx` fuera del grupo de tabs como modal
 - Actualizar navegación en componentes
@@ -88,6 +94,7 @@ El auth screen seguiría como modal.
 **Propuesta:** Agregar `RefreshControl` al `ScrollView` de `app/index.tsx` que refresque las tasas de cambio (`refetch` de la query).
 
 **Trabajo estimado:**
+
 - Agregar `RefreshControl` al ScrollView existente
 - Conectar `isRefreshing` con el estado de `refetch` de `useExchangeRates`
 
@@ -100,6 +107,7 @@ El auth screen seguiría como modal.
 **Estado:** No existe en mobile. La web usa animaciones CSS para feedback visual.
 
 **Propuesta:** Agregar feedback háptico (vibración ligera) en:
+
 - Copiar monto al portapapeles
 - Seleccionar tasa personalizada
 - Cambiar currency/rango en historial
@@ -108,6 +116,7 @@ El auth screen seguiría como modal.
 Usar `expo-haptics` (ya incluido en Expo SDK).
 
 **Trabajo estimado:**
+
 - Instalar `expo-haptics`
 - Agregar `Haptics.impactAsync(ImpactFeedbackStyle.Light)` en los handlers relevantes
 
@@ -136,6 +145,7 @@ Usar `react-native-android-widget` para Android y un approach similar para iOS.
 **Propuesta:** Notificar al usuario cuando la tasa BCV cambia, usando `expo-notifications` + lógica en el backend para disparar las notificaciones.
 
 Requiere:
+
 - Configurar `expo-notifications` en mobile
 - Endpoint en la API para registrar device tokens
 - Lógica en el cron del backend para detectar cambios y enviar push
@@ -151,11 +161,13 @@ Requiere:
 **Estado:** La web tiene `animate-in fade-in zoom-in-95` con Tailwind. Mobile no tiene animaciones de transición entre pantallas ni en la carga de datos.
 
 **Propuesta:**
+
 - Transiciones de pantalla con `react-native-reanimated` (layout animations)
 - Animación de entrada para las tarjetas de tasas al cargar
 - Animated number transitions cuando las tasas cambian
 
 **Trabajo estimado:**
+
 - `react-native-reanimated` ya está disponible con Expo
 - `FadeIn`, `SlideInUp` de Reanimated en las cards principales
 
@@ -168,6 +180,7 @@ Requiere:
 **Estado:** No hay tests en `apps/mobile`. Solo el paquete `@bcv-rates/domain` tiene tests.
 
 **Propuesta:** Agregar al menos:
+
 - Tests para los hooks de negocio (`useCurrencyConverter`, `useCustomRates`, `useHistoricalRates`)
 - Tests de snapshot para componentes clave
 - Tests de integración para los flujos de auth
@@ -183,6 +196,7 @@ Usar `jest` + `@testing-library/react-native`.
 **Estado:** `app.config.ts` referencia `./assets/icon.png` y `./assets/splash-icon.png`, pero no se verificó la calidad visual ni si hay adaptive icon para Android.
 
 **Propuesta:**
+
 - Verificar que los assets existan y sean de alta calidad (1024x1024 para icon, resoluciones adecuadas para splash)
 - Configurar `expo-splash-screen` con un splash animado o con la identidad visual de "El Cambio"
 - Asegurar adaptive icon para Android 8+
@@ -193,17 +207,17 @@ Usar `jest` + `@testing-library/react-native`.
 
 ## Resumen de prioridades
 
-| # | Mejora | Prioridad | Esfuerzo | Estado |
-|---|--------|-----------|----------|--------|
-| 4 | Limpiar debug logs en auth.tsx | Alta | Mínimo | HECHO |
-| 2 | Historial 365 días | Alta | Mínimo | HECHO |
-| 1 | Calculadora mixta | Alta | Medio | Pendiente |
-| 6 | Pull-to-refresh | Media-alta | Bajo | HECHO |
-| 3 | Cache offline de custom rates | Media-alta | Medio | HECHO |
-| 7 | Haptic feedback | Media | Bajo | Pendiente |
-| 5 | Tabs navigator | Media | Medio | Pendiente |
-| 11 | Tests | Media | Alto | Pendiente |
-| 12 | Splash/icon | Media | Bajo | Pendiente |
-| 10 | Animaciones | Baja | Medio | Pendiente |
-| 8 | Widget nativo | Baja | Alto | Pendiente |
-| 9 | Push notifications | Baja | Alto | Pendiente |
+| #   | Mejora                         | Prioridad  | Esfuerzo | Estado    |
+| --- | ------------------------------ | ---------- | -------- | --------- |
+| 4   | Limpiar debug logs en auth.tsx | Alta       | Mínimo   | HECHO     |
+| 2   | Historial 365 días             | Alta       | Mínimo   | HECHO     |
+| 1   | Calculadora mixta              | Alta       | Medio    | Pendiente |
+| 6   | Pull-to-refresh                | Media-alta | Bajo     | HECHO     |
+| 3   | Cache offline de custom rates  | Media-alta | Medio    | HECHO     |
+| 7   | Haptic feedback                | Media      | Bajo     | Pendiente |
+| 5   | Tabs navigator                 | Media      | Medio    | Pendiente |
+| 11  | Tests                          | Media      | Alto     | Pendiente |
+| 12  | Splash/icon                    | Media      | Bajo     | Pendiente |
+| 10  | Animaciones                    | Baja       | Medio    | Pendiente |
+| 8   | Widget nativo                  | Baja       | Alto     | Pendiente |
+| 9   | Push notifications             | Baja       | Alto     | Pendiente |

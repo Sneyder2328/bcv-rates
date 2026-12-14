@@ -54,12 +54,12 @@ export class PrismaService
 
     const adapter = new PrismaPg({
       connectionString: configService.get<string>("DATABASE_URL"),
-      maxConnections: configService.get<number>("DATABASE_POOL_SIZE"),
-      minConnections: configService.get<number>("DATABASE_MIN_CONNECTIONS"),
-      connectionTimeout: configService.get<number>(
+      max: configService.get<number>("DATABASE_POOL_SIZE"),
+      min: configService.get<number>("DATABASE_MIN_CONNECTIONS"),
+      connectionTimeoutMillis: configService.get<number>(
         "DATABASE_CONNECTION_TIMEOUT_MS",
       ),
-      idleTimeout: configService.get<number>("DATABASE_IDLE_TIMEOUT_MS"),
+      idleTimeoutMillis: configService.get<number>("DATABASE_IDLE_TIMEOUT_MS"),
     });
 
     // Configure Prisma logging based on environment

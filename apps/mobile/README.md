@@ -123,4 +123,3 @@ Set the variables from `apps/mobile/.env.example` either:
 
 - **Android (AAB)**: check the `.aab` artifact size from the EAS build output (and validate final download size in Play Console).
 - **iOS (archive/IPA)**: check the `.ipa` size from the EAS build output (and validate final size in App Store Connect/TestFlight).
-
